@@ -136,6 +136,7 @@ func (c *Client) refreshToken() error {
 
 	c.mu.RLock()
 	refreshToken := c.token.RefreshToken
+	endpoint := tokenEndpointFor(c.token.IDToken)
 	c.mu.RUnlock()
 
 	data := url.Values{}
@@ -150,7 +151,7 @@ func (c *Client) refreshToken() error {
 	data.Set("client-request-id", generateUUID())
 	data.Set("refresh_token", refreshToken)
 
-	req, err := http.NewRequest("POST", TokenEndpoint, bytes.NewBufferString(data.Encode()))
+	req, err := http.NewRequest("POST", endpoint, bytes.NewBufferString(data.Encode()))
 	if err != nil {
 		c.getLogger().Error("failed to create refresh request", slog.String("error", err.Error()))
 		return fmt.Errorf("creating refresh request: %w", err)
@@ -165,7 +166,7 @@ func (c *Client) refreshToken() error {
 	req.Header.Set("Referer", "https://www.costco.com/")
 	req.Header.Set("User-Agent", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36")
 
-	c.getLogger().Debug("sending refresh request", slog.String("endpoint", TokenEndpoint), slog.String("method", "POST"))
+	c.getLogger().Debug("sending refresh request", slog.String("endpoint", endpoint), slog.String("method", "POST"))
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
 		c.getLogger().Error("refresh request failed", slog.String("error", err.Error()))
