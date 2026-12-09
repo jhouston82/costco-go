@@ -1,14 +1,42 @@
 package costco
 
+import (
+	"encoding/json"
+	"strings"
+)
+
 // Order-related types for Costco online orders
+
+// flexibleString unmarshals a JSON value that may be encoded as either a string
+// or a number into a Go string. Costco's API changed warehouseNumber from a
+// quoted string to a bare number; this accepts both forms (and null).
+type flexibleString string
+
+func (f *flexibleString) UnmarshalJSON(data []byte) error {
+	s := strings.TrimSpace(string(data))
+	if s == "null" || s == "" {
+		*f = ""
+		return nil
+	}
+	if s[0] == '"' {
+		var str string
+		if err := json.Unmarshal(data, &str); err != nil {
+			return err
+		}
+		*f = flexibleString(str)
+		return nil
+	}
+	*f = flexibleString(s)
+	return nil
+}
 
 // OnlineOrder represents a single online order from Costco.com
 type OnlineOrder struct {
-	OrderHeaderID      string          `json:"orderHeaderId"`
+	OrderHeaderID      flexibleString  `json:"orderHeaderId"`
 	OrderPlacedDate    string          `json:"orderPlacedDate"`
-	OrderNumber        string          `json:"orderNumber"`
+	OrderNumber        flexibleString  `json:"orderNumber"`
 	OrderTotal         float64         `json:"orderTotal"`
-	WarehouseNumber    string          `json:"warehouseNumber"`
+	WarehouseNumber    flexibleString  `json:"warehouseNumber"`
 	Status             string          `json:"status"`
 	EmailAddress       string          `json:"emailAddress"`
 	OrderCancelAllowed bool            `json:"orderCancelAllowed"`
@@ -20,30 +48,30 @@ type OnlineOrder struct {
 // OrderLineItem represents a single line item within an online order
 type OrderLineItem struct {
 	OrderLineItemCancelAllowed bool      `json:"orderLineItemCancelAllowed"`
-	OrderLineItemID            string    `json:"orderLineItemId"`
+	OrderLineItemID            flexibleString `json:"orderLineItemId"`
 	OrderReturnAllowed         bool      `json:"orderReturnAllowed"`
-	ItemID                     string    `json:"itemId"`
-	ItemNumber                 string    `json:"itemNumber"`
-	ItemTypeID                 string    `json:"itemTypeId"`
+	ItemID                     flexibleString `json:"itemId"`
+	ItemNumber                 flexibleString `json:"itemNumber"`
+	ItemTypeID                 flexibleString `json:"itemTypeId"`
 	LineNumber                 int       `json:"lineNumber"`
 	ItemDescription            string    `json:"itemDescription"`
 	DeliveryDate               string    `json:"deliveryDate"`
-	WarehouseNumber            string    `json:"warehouseNumber"`
+	WarehouseNumber            flexibleString `json:"warehouseNumber"`
 	Status                     string    `json:"status"`
 	OrderStatus                string    `json:"orderStatus"`
-	ParentOrderLineItemID      string    `json:"parentOrderLineItemId"`
+	ParentOrderLineItemID      flexibleString `json:"parentOrderLineItemId"`
 	IsFSAEligible              bool      `json:"isFSAEligible"`
 	ShippingType               string    `json:"shippingType"`
 	ShippingTimeFrame          string    `json:"shippingTimeFrame"`
 	IsShipToWarehouse          bool      `json:"isShipToWarehouse"`
 	CarrierItemCategory        string    `json:"carrierItemCategory"`
 	CarrierContactPhone        string    `json:"carrierContactPhone"`
-	ProgramTypeID              string    `json:"programTypeId"`
+	ProgramTypeID              flexibleString `json:"programTypeId"`
 	IsBuyAgainEligible         bool      `json:"isBuyAgainEligible"`
 	ScheduledDeliveryDate      string    `json:"scheduledDeliveryDate"`
 	ScheduledDeliveryDateEnd   string    `json:"scheduledDeliveryDateEnd"`
 	ConfiguredItemData         string    `json:"configuredItemData"`
-	Shipment                   *Shipment `json:"shipment"`
+	Shipment                   json.RawMessage `json:"shipment"`
 }
 
 // Shipment represents shipping information for an order line item

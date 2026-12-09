@@ -76,8 +76,8 @@ func TestGetOnlineOrdersArrayResponse(t *testing.T) {
 	assert.Equal(t, 2, orders.TotalNumberOfRecords)
 	assert.Equal(t, 1, orders.PageNumber)
 	assert.Len(t, orders.BCOrders, 2)
-	assert.Equal(t, "ORD-001", orders.BCOrders[0].OrderNumber)
-	assert.Equal(t, "ORD-002", orders.BCOrders[1].OrderNumber)
+	assert.Equal(t, "ORD-001", string(orders.BCOrders[0].OrderNumber))
+	assert.Equal(t, "ORD-002", string(orders.BCOrders[1].OrderNumber))
 }
 
 // TestGetReceiptsArrayResponse tests array response handling for receipts

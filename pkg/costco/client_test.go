@@ -171,8 +171,8 @@ func TestGetOnlineOrders(t *testing.T) {
 	assert.Equal(t, 10, orders.PageSize)
 	assert.Equal(t, 1, orders.TotalNumberOfRecords)
 	assert.Len(t, orders.BCOrders, 1)
-	assert.Equal(t, "12345", orders.BCOrders[0].OrderHeaderID)
-	assert.Equal(t, "ORD-001", orders.BCOrders[0].OrderNumber)
+	assert.Equal(t, "12345", string(orders.BCOrders[0].OrderHeaderID))
+	assert.Equal(t, "ORD-001", string(orders.BCOrders[0].OrderNumber))
 	assert.Equal(t, 99.99, orders.BCOrders[0].OrderTotal)
 }
 
